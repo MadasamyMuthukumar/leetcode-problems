@@ -1,0 +1,23 @@
+class Solution {
+    public boolean isValidSudoku(char[][] board) {
+        Set<String> seen = new HashSet<>();
+        for(int r=0;r<board.length;r++){
+            for(int c=0;c<board[0].length;c++){
+                char num = board[r][c];
+
+                if(num == '.') continue;
+
+                int boxIndex = (r/3) * 3 + (c/3);
+
+                String s1 = num + "seen in row "+ r;
+                String s2 = num + "seen in col "+ c;
+                String s3 = num + "seen in box "+ boxIndex;
+
+                if(!seen.add(s1) || !seen.add(s2) || !seen.add(s3)){
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+}

@@ -1,0 +1,69 @@
+class Solution {
+    public List<Integer> findSubstring(String s, String[] words) {
+        List<Integer> result = new ArrayList<>();
+
+        if (words.length == 0) return result;
+
+        int n = s.length();
+        int wordLength = words[0].length();
+        int totalWords = words.length;
+
+        if (n < wordLength * totalWords) return result;
+
+        // 1. Build required frequency map
+        Map<String, Integer> wordCount = new HashMap<>();
+
+        for (String word : words) {
+            wordCount.put(word, wordCount.getOrDefault(word, 0) + 1);
+        }
+
+        // 2. Try all possible offsets
+        for (int offset = 0; offset < wordLength; offset++) {
+            Map<String, Integer> seen = new HashMap<>();
+
+            int left = offset;
+            int count = 0;
+
+            // 3. Sliding window using for loop
+            for (int right = offset; right + wordLength <= n; right += wordLength) {
+                String word = s.substring(right, right + wordLength);
+
+                // 4. Invalid word: reset window
+                if (!wordCount.containsKey(word)) {
+                    seen.clear();
+                    count = 0;
+                    left = right + wordLength;
+                } else {
+                    // 5. Add current word
+                    seen.put(word, seen.getOrDefault(word, 0) + 1);
+                    count++;
+
+                    // 6. Shrink window if frequency exceeds required count
+                    while (seen.get(word) > wordCount.get(word)) {
+                        String leftWord = s.substring(left, left + wordLength);
+
+                        seen.put(leftWord, seen.get(leftWord) - 1);
+
+                        left += wordLength;
+                        count--;
+                    }
+
+                    // 7. Found all required words
+                    if (count == totalWords) {
+                        result.add(left);
+
+                        // Remove leftmost word to continue searching
+                        String leftWord = s.substring(left, left + wordLength);
+
+                        seen.put(leftWord, seen.get(leftWord) - 1);
+
+                        left += wordLength;
+                        count--;
+                    }
+                }
+            }
+        }
+
+        return result;
+    }
+}

@@ -1,0 +1,1640 @@
+151. Reverse Words in a String
+1a. class Solution {
+    public String reverseWords(String s) {
+     String str[]  = s.split("\\s+");
+
+    String res ="";
+
+    for(int i=str.length-1; i>=0;i-- ){
+        res+=str[i];
+        if(i!=0){
+            res+=" ";
+        }
+    }
+
+    return res.trim();  
+    }
+}
+
+2b. 
+
+class Solution {
+    public String reverseWords(String s) {
+
+        char[] arr = s.toCharArray();
+
+        // Step 1: Remove extra spaces
+        int n = cleanSpaces(arr);
+
+        // Step 2: Reverse the entire array
+        reverse(arr, 0, n - 1);
+
+        // Step 3: Reverse each individual word
+        int start = 0;
+
+        for (int end = 0; end <= n; end++) {
+
+            if (end == n || arr[end] == ' ') {
+
+                reverse(arr, start, end - 1);
+
+                start = end + 1;
+            }
+        }
+
+        return new String(arr, 0, n);
+    }
+
+    // Remove leading, trailing and extra spaces
+    private int cleanSpaces(char[] arr) {
+
+        int i = 0;
+        int j = 0;
+        int n = arr.length;
+
+        while (i < n) {
+
+            // Skip spaces
+            while (i < n && arr[i] == ' ') {
+                i++;
+            }
+
+            // Copy the word
+            while (i < n && arr[i] != ' ') {
+                arr[j++] = arr[i++];
+            }
+
+            // Add only one space between words
+            while (i < n && arr[i] == ' ') {
+                i++;
+            }
+
+            if (i < n) {
+                arr[j++] = ' ';
+            }
+        }
+
+        return j;
+    }
+
+    // Reverse characters between left and right
+    private void reverse(char[] arr, int left, int right) {
+
+        while (left < right) {
+
+            char temp = arr[left];
+            arr[left] = arr[right];
+            arr[right] = temp;
+
+            left++;
+            right--;
+        }
+    }
+}
+
+6. Zigzag Conversion
+class Solution {
+    public String convert(String s, int numRows) {
+        
+        String rowArr[] = new String[numRows];
+
+        String ans="";
+
+        if(s.length() ==1 || numRows ==1) return s;
+
+        for(int i=0;i<numRows;i++){
+            rowArr[i]="";
+        }
+
+        int currRow=0, direction=1;
+
+        for(int i=0;i<s.length();i++){
+            
+            rowArr[currRow]+= s.charAt(i);
+            if(currRow ==0) direction=1;
+            else if(currRow == numRows-1) direction = -1;
+
+            currRow+=direction;
+        }
+
+        for(int i=0;i<numRows;i++){
+            ans+=rowArr[i];
+        }
+
+        return ans;
+    }
+}
+
+
+
+28. Find the Index of the First Occurrence in a String
+class Solution {
+    public int strStr(String haystack, String needle) {
+
+        int leastIndex = haystack.length() - needle.length();
+
+        for(int i=0;i<=leastIndex;i++){
+
+            int j=0;
+
+            while(j < needle.length()){
+                if( haystack.charAt(i+j) != needle.charAt(j)){
+                    break;
+                }
+                j++;
+            }
+
+            if(j == needle.length()) return i;
+        }
+
+        return -1;
+    }
+}
+
+68. Text Justification
+class Solution {
+    public List<String> fullJustify(String[] words, int maxWidth) {
+
+        List<String> result = new ArrayList<>();
+
+        int i=0,j=0;
+
+        int n = words.length;
+
+        while(i<n){
+
+            int letters=0;
+            j=i;
+
+            while(j<n && (letters + words[j].length() + (j-i)) <= maxWidth){
+                 letters+=words[j].length();
+                //  System.out.println(letters);
+                 j++;
+            }
+
+            //   System.out.println("--");
+
+            
+
+            String line="";
+
+            int totalSpaces = maxWidth - letters;
+            int totalGaps = j-i-1;
+
+            //   System.out.println("total spaces "+ totalSpaces);
+            //      System.out.println("total gaps "+ totalGaps);
+
+            if(j==n || totalGaps==0){
+                // System.out
+                for(int k=i;k<j;k++){
+                    line+=words[k];
+
+                    if(k< j-1){
+                        line+=" ";
+                    }
+                }
+
+                for(int space=line.length();space<maxWidth;space++){
+                    line+=" ";
+                }
+                
+            }else{
+                int spacePerGap = totalSpaces / totalGaps;
+                int extraSpaces= totalSpaces % totalGaps;
+                // System.out.println("Spaces per gap "+ spacePerGap);
+                //  System.out.println("extraSpaces "+ extraSpaces);
+
+                for(int k=i;k<j;k++){
+                    line+=words[k];
+
+                   
+                    if(k < j-1){
+                    int count = spacePerGap;
+
+                        if(k-i < extraSpaces){
+                               count++;
+                        } 
+
+                        System.out.println("COunt "+count);
+                        for(int space=0;space<count;space++){
+                            line+=" ";
+                        }
+                    }
+                }
+            }
+
+            result.add(line);
+            i=j;
+
+        }
+
+        return result;
+    }
+}
+
+
+
+125. Valid Palindrome
+
+class Solution {
+    public boolean isPalindrome(String s) {
+        String s1 = s.toLowerCase().replaceAll("[^a-z0-9]", "");
+
+
+        int left=0, right = s1.length()-1;
+
+        while(left < right){
+            if(s1.charAt(left) != s1.charAt(right)){
+                return false;
+            }
+            left++;
+            right--;
+        }
+
+        return true;
+    }
+}
+
+
+392. Is Subsequence
+class Solution {
+    public boolean isSubsequence(String s, String t) {
+        int j=0;
+
+        // if(s.length()<=0) return true;
+
+        for(int i=0;i<t.length();i++){
+            if( j < s.length() && (t.charAt(i) == s.charAt(j))){
+                j++;
+            }
+        }
+
+        if(j>=s.length()) return true;
+
+        return false;
+    }
+}
+
+
+1. Two Sum
+class Solution {
+    public int[] twoSum(int[] nums, int target) {
+        
+        Map<Integer, Integer> mp = new HashMap<>();
+        for(int i=0;i<nums.length;i++){
+           int value = target - nums[i];
+
+           if(mp.containsKey(value)) {
+               int index1 = mp.get(value);
+               return new int[]{index1, i};
+           }
+
+           mp.put(nums[i], i);
+        }
+        return new int[]{};
+    }
+}
+
+
+167. Two Sum II - Input Array Is Sorted
+class Solution {
+    public int[] twoSum(int[] numbers, int target) {
+        
+       int left=0,right = numbers.length-1;
+
+       while(left < right){
+        int sum = numbers[left] + numbers[right];
+
+        if(sum == target) return new int[]{left+1, right+1};
+
+        if(sum < target) left++;
+        else right--;
+       }
+
+       return new int[]{};
+    }
+
+}
+
+
+
+
+15. 3Sum
+class Solution {
+    public List<List<Integer>> threeSum(int[] nums) {
+        
+        List<List<Integer>> result = new ArrayList<>();
+        Arrays.sort(nums);
+
+        int n = nums.length;
+
+        for(int i=0;i<n-2;i++){
+
+            int left = i+1;
+            int right = n-1;
+
+            if(i>0 && nums[i]==nums[i-1]) continue; 
+
+            while(left < right){
+                int sum = nums[i]+ nums[left]+ nums[right];
+
+                if(sum<0){
+                    left++;
+                }else if(sum>0){
+                    right--;
+                }else{
+                    result.add(Arrays.asList(nums[i], nums[left], nums[right]));
+                    left++;
+                    right--;
+
+                    while(left < right && nums[left] == nums[left-1]){
+                        left++;
+                    }
+
+                    while(left < right && nums[right]== nums[right+1]){
+                         right--;
+                    }
+                }
+            }
+        }
+
+        return result;
+    }
+}
+
+
+209. Minimum Size Subarray Sum
+class Solution {
+    public int minSubArrayLen(int target, int[] nums) {
+        
+        int left=0, sum=0;
+        int minLength = Integer.MAX_VALUE;
+
+        for(int right=0;right<nums.length;right++){
+
+             sum +=nums[right];
+
+            while(sum >= target){
+                minLength = Math.min(minLength, right-left+1);
+
+                sum-=nums[left];
+                left++;
+            }
+        }
+
+        return minLength == Integer.MAX_VALUE ? 0 : minLength;
+    }
+}
+3. Longest Substring Without Repeating Characters
+class Solution {
+    public int lengthOfLongestSubstring(String s) {
+        
+        Set<Character> set= new HashSet<>();
+
+        int left=0, maxLen= -1;
+
+        for(int right=0;right<s.length();right++){
+
+
+            while(set.contains(s.charAt(right))){
+                set.remove(s.charAt(left));
+                left++;
+            }
+            set.add(s.charAt(right));
+            maxLen = Math.max(maxLen, right-left+1);
+            
+        }
+
+        return maxLen==-1 ? 0: maxLen;
+    }
+}
+
+30.
+Substring with Concatenation of All Words
+class Solution {
+    public List<Integer> findSubstring(String s, String[] words) {
+
+        List<Integer> result = new ArrayList<>();
+
+        if (words.length == 0) return result;
+
+        int n = s.length();
+        int wordLength = words[0].length();
+        int totalWords = words.length;
+
+        if (n < wordLength * totalWords) return result;
+
+        // 1. Build required frequency map
+        Map<String, Integer> wordCount = new HashMap<>();
+
+        for (String word : words) {
+            wordCount.put(word, wordCount.getOrDefault(word, 0) + 1);
+        }
+
+        // 2. Try all possible offsets
+        for (int offset = 0; offset < wordLength; offset++) {
+
+            Map<String, Integer> seen = new HashMap<>();
+
+            int left = offset;
+            int count = 0;
+
+            // 3. Sliding window using for loop
+            for (int right = offset; right + wordLength <= n; right += wordLength) {
+
+                String word = s.substring(right, right + wordLength);
+
+                // 4. Invalid word: reset window
+                if (!wordCount.containsKey(word)) {
+
+                    seen.clear();
+                    count = 0;
+                    left = right + wordLength;
+
+                } else {
+
+                    // 5. Add current word
+                    seen.put(word, seen.getOrDefault(word, 0) + 1);
+                    count++;
+
+                    // 6. Shrink window if frequency exceeds required count
+                    while (seen.get(word) > wordCount.get(word)) {
+
+                        String leftWord = s.substring(left, left + wordLength);
+
+                        seen.put(leftWord, seen.get(leftWord) - 1);
+
+                        left += wordLength;
+                        count--;
+                    }
+
+                    // 7. Found all required words
+                    if (count == totalWords) {
+
+                        result.add(left);
+
+                        // Remove leftmost word to continue searching
+                        String leftWord = s.substring(left, left + wordLength);
+
+                        seen.put(leftWord, seen.get(leftWord) - 1);
+
+                        left += wordLength;
+                        count--;
+                    }
+                }
+            }
+        }
+
+        return result;
+    }
+
+}
+
+
+
+76. Minimum Window Substring
+class Solution {
+    public String minWindow(String s, String t) {
+
+        if (s.length() < t.length()) {
+            return "";
+        }
+
+        // 1. Store required character frequencies
+        Map<Character, Integer> need = new HashMap<>();
+
+        for (char c : t.toCharArray()) {
+            need.put(c, need.getOrDefault(c, 0) + 1);
+        }
+
+        // 2. Sliding window variables
+        Map<Character, Integer> window = new HashMap<>();
+
+        int left = 0;
+        int formed = 0;
+        int required = need.size();
+
+        int minLength = Integer.MAX_VALUE;
+        int startIndex = 0;
+
+        // 3. Expand the window
+        for (int right = 0; right < s.length(); right++) {
+
+            char c = s.charAt(right);
+
+            window.put(c, window.getOrDefault(c, 0) + 1);
+
+            // Check whether this character's required
+            // frequency has just been satisfied
+            if (need.containsKey(c) &&
+                window.get(c).intValue() == need.get(c).intValue()) {
+
+                formed++;
+            }
+
+            // 4. Shrink while window is valid
+            while (formed == required) {
+
+                // Update minimum window
+                int currentLength = right - left + 1;
+
+                if (currentLength < minLength) {
+                    minLength = currentLength;
+                    startIndex = left;
+                }
+
+                // Remove leftmost character
+                char leftChar = s.charAt(left);
+
+                window.put(leftChar, window.get(leftChar) - 1);
+
+                // If frequency falls below required,
+                // window becomes invalid
+                if (need.containsKey(leftChar) &&
+                    window.get(leftChar) < need.get(leftChar)) {
+
+                    formed--;
+                }
+
+                left++;
+            }
+        }
+
+        // 5. Return answer
+        if (minLength == Integer.MAX_VALUE) {
+            return "";
+        }
+
+        return s.substring(startIndex, startIndex + minLength);
+    }
+}
+
+36. Valid Sudoku
+1a. class Solution {
+ public boolean isValidSudoku(char[][] board) {
+
+    Set<String> seen = new HashSet<>();
+  for(int r=0;r<board.length;r++){
+            for(int c=0;c<board[0].length;c++){
+                char num = board[r][c];
+
+                if(num == '.') continue;
+
+                int boxIndex = (r/3) * 3 + (c/3);
+
+                String s1 = num + "seen in row "+ r;
+                String s2 = num + "seen in col "+ c;
+                String s3 = num + "seen in box "+ boxIndex;
+
+                if(!seen.add(s1) || !seen.add(s2) || !seen.add(s3)){
+                    return false;
+                }
+            }
+  }
+  return true;
+
+ }
+
+1b. class Solution {
+    public boolean isValidSudoku(char[][] board) {
+
+        // 9 sets for rows
+        Set<Character>[] rows = new HashSet[9];
+
+        // 9 sets for columns
+        Set<Character>[] cols = new HashSet[9];
+
+        // 9 sets for 3x3 boxes
+        Set<Character>[] boxes = new HashSet[9];
+
+        for (int i = 0; i < 9; i++) {
+            rows[i] = new HashSet<>();
+            cols[i] = new HashSet<>();
+            boxes[i] = new HashSet<>();
+        }
+
+        for (int r = 0; r < 9; r++) {
+
+            for (int c = 0; c < 9; c++) {
+
+                char num = board[r][c];
+
+                // Ignore empty cells
+                if (num == '.') {
+                    continue;
+                }
+
+                // Find which 3x3 box this cell belongs to
+                int boxIndex = (r / 3) * 3 + (c / 3);
+
+                // Check duplicates
+                if (!rows[r].add(num) ||
+                    !cols[c].add(num) ||
+                    !boxes[boxIndex].add(num)) {
+
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+}
+
+383. Ransom Note
+class Solution {
+    public boolean canConstruct(String ransomNote, String magazine) {
+        Map<Character, Integer> mp = new HashMap<>();
+
+        for(int i=0;i<magazine.length();i++){
+            char ch = magazine.charAt(i);
+            mp.put(ch, mp.getOrDefault(ch,0)+1);
+        }
+
+        for(int i=0;i<ransomNote.length();i++){
+             char ch = ransomNote.charAt(i);
+            if(!mp.containsKey(ch) || mp.get(ch)<=0){
+                return false;
+            }
+            mp.put(ch, mp.get(ch)-1);
+        }
+
+        return true;
+
+    }
+}
+
+290. Word Pattern
+
+class Solution {
+    public boolean wordPattern(String pattern, String s) {
+          Map<Character, String> mp = new HashMap<>();
+
+
+          String words[] = s.split(" ");
+        //    System.out.println(Arrays.toString(words)+" "+pattern.length());
+         if(words.length != pattern.length()) return false;
+
+         for(int i=0;i<pattern.length();i++){
+            char c1 = pattern.charAt(i);
+            String w1 = words[i];
+
+            System.out.println(i+" "+c1+" "+w1);
+
+            if(mp.containsKey(c1)){
+                System.out.println("has key");
+
+                if(!mp.get(c1).equals(w1)){
+                    System.out.println(mp.get(c1)+" not equals "+w1);
+return false;
+                } 
+            }
+            else if(mp.containsValue(w1)){
+                    System.out.println(w1+ " presernt ");
+                return false;
+
+            }
+
+    System.out.println("inserted "+c1+" "+w1);
+            mp.put(c1,w1);
+
+           
+         }
+
+         return true;
+    }
+}
+
+205. Isomorphic Strings
+class Solution {
+    public boolean isIsomorphic(String s, String t) {
+        Map<Character, Character> mp = new HashMap<>();
+
+         if(s.length() != t.length()) return false;
+
+         for(int i=0;i<s.length();i++){
+            char c1 = s.charAt(i);
+            char c2 = t.charAt(i);
+
+            if(mp.containsKey(c1)){
+                if(mp.get(c1) != c2) return false;
+            }
+            else if(mp.containsValue(c2)){
+                return false;
+
+            }
+
+            mp.put(c1,c2);
+
+           
+         }
+
+         return true;
+
+
+    }
+}
+
+242. Valid Anagram
+1a. class Solution {
+    public boolean isAnagram(String s, String t) {
+        
+        Map<Character, Integer> mp = new HashMap<>();
+
+        if(s.length() != t.length()) return false;
+
+        for(int i=0;i<s.length();i++){
+            char c1= s.charAt(i);
+            char c2= t.charAt(i);
+
+            mp.put(c1, mp.getOrDefault(c1,0)+1);
+            mp.put(c2, mp.getOrDefault(c2,0)-1);
+        }
+
+
+        for(Integer c: mp.values()){
+            if(c!=0) return false;
+        }
+
+        return true;
+    }
+}
+
+
+1b. 
+class Solution {
+    public boolean isAnagram(String s, String t) {
+
+        if (s.length() != t.length()) {
+            return false;
+        }
+
+        Map<Character, Integer> map = new HashMap<>();
+
+        // Count characters in s
+        for (char c : s.toCharArray()) {
+            map.put(c, map.getOrDefault(c, 0) + 1);
+        }
+
+        // Decrease counts using t
+        for (char c : t.toCharArray()) {
+
+            if (!map.containsKey(c) || map.get(c) == 0) {
+                return false;
+            }
+
+            map.put(c, map.get(c) - 1);
+        }
+
+        return true;
+    }
+}
+
+1c.
+
+class Solution {
+    public boolean isAnagram(String s, String t) {
+        if (s.length() != t.length()) {
+            return false;
+        }
+
+        int[] count = new int[26];
+
+        for (int i = 0; i < s.length(); i++) {
+            count[s.charAt(i) - 'a'] += 1;
+        }
+
+        for (int i = 0; i < t.length(); i++) {
+            if (count[t.charAt(i) - 'a'] == 0) {
+                return false;
+            }
+            count[t.charAt(i) - 'a'] -= 1;
+        }
+
+        return true;        
+    }
+}
+
+
+202. Happy Number
+1a. class Solution {
+    public boolean isHappy(int n) {
+
+     Set<Integer> s=new HashSet<>();  
+
+     while(n!=1){
+        if(s.contains(n)) return false;
+
+        s.add(n);
+
+        n = getNextNumber(n);
+     }
+
+     return true;
+    }
+
+
+    private int getNextNumber(int n){
+        int result=0;
+        while (n!=0){ 
+            int lastDigit = n%10;
+            result+= (lastDigit * lastDigit);
+            n=n/10;
+        }
+
+        return result;
+    };
+}
+
+1b.
+class Solution {
+    public boolean isHappy(int n) {
+
+        int slow=n;
+        int fast=n;
+
+        while(true){
+            slow = getNextNumber(slow);
+            fast = getNextNumber(getNextNumber(fast));
+
+            if(fast ==1) return true;
+
+            if(slow == fast) return false;
+        }
+
+    }
+
+    private int getNextNumber(int n){
+        int result=0;
+        while (n!=0){ 
+            int lastDigit = n%10;
+            result+= (lastDigit * lastDigit);
+            n=n/10;
+        }
+
+        return result;
+    };
+}
+
+
+219. Contains Duplicate II
+1a. class Solution {
+    public boolean containsNearbyDuplicate(int[] nums, int k) {
+        
+        Map<Integer, Integer> mp = new HashMap<>();
+
+        for(int i=0;i<nums.length;i++){
+            int n = nums[i];
+
+            if(mp.containsKey(n)){
+                int difference = i - mp.get(n);
+
+                if(difference <= k) return true;
+            }
+
+            mp.put(nums[i], i);
+        }
+
+        return false;
+
+    }
+}
+
+1b.class Solution {
+    public boolean containsNearbyDuplicate(int[] nums, int k) {
+        Set<Integer> seen = new HashSet<>();
+
+        for (int i = 0; i < nums.length; i++) {
+            if (i > k) {
+                seen.remove(nums[i - k - 1]);
+            }
+
+            if (seen.contains(nums[i])) {
+                return true;
+            }
+
+            seen.add(nums[i]);
+        }
+
+        return false;        
+    }
+}
+
+128. Longest Consecutive Sequence
+class Solution {
+    public int longestConsecutive(int[] nums) {
+        
+        Set<Integer> set = new HashSet<>();
+
+        if(nums.length ==0) return 0;
+
+        int longest = 1;
+
+        for(int i=0;i<nums.length;i++){          
+          set.add(nums[i]);    
+        }
+
+        for(int num: set){
+
+            int startingNo = num-1;
+
+            if(!set.contains(startingNo)){
+
+                int currentNum = startingNo;
+
+                while(set.contains(currentNum+1)){
+                    currentNum++;
+                }
+
+                longest = Math.max(longest, currentNum-startingNo);
+            }
+        }
+
+        return longest;
+
+
+    }
+}
+48. Rotate Image
+class Solution {
+    public void rotate(int[][] matrix) {
+
+        int n= matrix.length;
+
+        for(int i=0;i<n;i++){
+            for(int j=i+1;j<n;j++){
+                int temp = matrix[i][j];
+                matrix[i][j] = matrix[j][i];
+                matrix[j][i]= temp;
+            }
+        }
+
+        for(int i=0;i<n;i++){
+
+            int left=0;
+            int right = n-1;
+
+            while(left < right){
+                int temp = matrix[i][left];
+                matrix[i][left] = matrix[i][right];
+                matrix[i][right] = temp;
+
+                left++;
+                right--;
+            }
+        }
+        
+    }
+}
+
+73. Set Matrix Zeroes
+1a. // class Solution {
+//     public void setZeroes(int[][] matrix) {
+
+//         Set<Integer> rows = new HashSet<>();
+//         Set<Integer> cols = new HashSet<>();
+
+//         for(int i=0;i<matrix.length;i++){
+//             for(int j=0;j<matrix[0].length;j++){
+//                 if(matrix[i][j]==0){
+//                     rows.add(i);
+//                     cols.add(j);
+//                 }
+//             }
+//         }
+
+//         for(int i=0;i<matrix.length;i++){
+//             for(int j=0;j<matrix[0].length;j++){
+//                 if(rows.contains(i) || cols.contains(j)){
+//                     matrix[i][j] =0;
+//                 }
+//             }
+//         }
+
+
+
+//     }
+// }
+
+
+1b. class Solution {
+    public void setZeroes(int[][] matrix) {
+
+          int rows = matrix.length;
+          int cols = matrix[0].length;
+
+          boolean firstRowZero = false;
+          boolean firstColZero = false;
+
+        //   for(int i=0;i<rows;i++){
+        //     if(matrix[i][0]==0){
+        //         firstColZero = true;
+        //     }
+        //   }
+
+        //    for(int i=0;i<cols;i++){
+        //     if(matrix[0][i]==0){
+        //         firstRowZero = true;
+        //     }
+        //   }
+
+        for(int i=0;i<rows;i++){
+            for(int j=0;j<cols;j++){
+                if(matrix[i][j]==0){
+                    if(i==0) firstRowZero= true;
+                    if(j==0) firstColZero= true;
+                    matrix[0][j] =0;
+                    matrix[i][0] =0;
+                }
+            }
+        }
+
+         for(int i=1;i<rows;i++){
+            for(int j=1;j<cols;j++){
+                if(matrix[0][j] ==0 || matrix[i][0] ==0){
+                      matrix[i][j]=0;
+                }
+            }
+        }
+
+        if(firstRowZero){
+            for(int i=0;i<cols;i++){
+            matrix[0][i] =0;
+            }
+        }
+
+
+        if(firstColZero){
+            for(int i=0;i<rows;i++){
+            matrix[i][0] =0;
+            }
+        }
+
+    
+
+
+
+    }
+}
+289. Game of Life
+1a. class Solution {
+    public void gameOfLife(int[][] board) {
+
+        int rows = board.length;
+        int cols = board[0].length;
+
+        // First pass: Calculate next state
+        for (int i = 0; i < rows; i++) {
+
+            for (int j = 0; j < cols; j++) {
+
+                int live = 0;
+
+                // Check all 8 neighbours
+                for (int r = -1; r <= 1; r++) {
+
+                    for (int c = -1; c <= 1; c++) {
+
+                        if (r == 0 && c == 0) {
+                            continue;
+                        }
+
+                        int nr = i + r;
+                        int nc = j + c;
+
+                        if (nr >= 0 && nr < rows &&
+                            nc >= 0 && nc < cols) {
+
+                            live += board[nr][nc] & 1;
+                        }
+                    }
+                }
+
+                // Apply Game of Life rules
+                if (board[i][j] == 1) {
+
+                    if (live == 2 || live == 3) {
+                        board[i][j] |= 2;
+                    }
+
+                } else {
+
+                    if (live == 3) {
+                        board[i][j] |= 2;
+                    }
+                }
+            }
+        }
+
+        // Second pass: Update all cells
+        for (int i = 0; i < rows; i++) {
+
+            for (int j = 0; j < cols; j++) {
+
+                board[i][j] >>= 1;
+            }
+        }
+    }
+}
+
+1b. class Solution {
+    public void gameOfLife(int[][] board) {
+
+        int rows = board.length;
+        int cols = board[0].length;
+
+        for(int i=0;i<rows;i++){
+            for(int j=0;j<cols;j++){
+
+                int live =0;
+
+                for(int r=-1;r<=1;r++){
+                    for(int c=-1;c<=1;c++){
+                          
+                          if(r==0 && c==0) continue;
+
+                          int nextRow = r + i;
+                          int nextCol = c + j;
+
+                          if(nextRow >=0 && nextRow < rows &&
+                           nextCol >=0 && nextCol < cols){
+                           if (board[nextRow][nextCol] == 2 || board[nextRow][nextCol] == 1) {
+                              live++;
+                              }
+                           }
+
+                    }
+                }
+
+                if(board[i][j] == 1){
+                    if(live < 2 || live > 3){
+                        board[i][j] = 2;
+                    }
+                }else{
+                    if(live == 3){
+                        board[i][j] = 3;
+                    }
+                }
+
+            }
+        }
+
+
+        for(int i=0;i<rows;i++){
+            for(int j=0;j<cols;j++){
+
+                if(board[i][j]==2){
+                    board[i][j] = 0;
+                }else if(board[i][j] ==3){
+                    board[i][j] = 1;
+                }
+            }
+        }
+        
+    }
+}
+
+
+
+228. Summary Ranges
+class Solution {
+    public List<String> summaryRanges(int[] nums) {
+
+        List<String> result = new ArrayList<>();
+
+        int left=0;
+        int right=1;
+
+        if(nums.length ==0) return result;
+
+       while(right < nums.length){
+
+            if(nums[right] != nums[right-1]+1){
+               
+               if(nums[left] != nums[right-1]){
+                    result.add(nums[left]+"->"+nums[right-1]);
+               }else{
+                result.add(nums[left]+"");
+               }
+
+               left = right;
+            }
+            right++;
+        }
+
+ if(nums[left]!= nums[right-1]){
+      result.add(nums[left]+"->"+nums[right-1]);
+ }else{
+    result.add(nums[left]+"");
+ }
+
+    return result;
+}
+
+
+}
+
+
+56. Merge Intervals
+class Solution {
+    public int[][] merge(int[][] intervals) {
+
+        Arrays.sort(intervals, (a,b)-> Integer.compare(a[0],b[0]));
+
+        List<int[]> result = new ArrayList<>();
+
+        result.add(intervals[0]);
+
+        for(int i=1;i<intervals.length;i++){
+               
+            int current[] = intervals[i];
+            int lastMerged[] = result.get(result.size()-1);
+
+            if(current[0]<= lastMerged[1]){
+                lastMerged[1] = Math.max(lastMerged[1], current[1]);
+            }else{
+                result.add(current);
+            }
+        }
+
+        return result.toArray(new int[result.size()][]);
+        
+    }
+}
+
+57. Insert Interval
+class Solution {
+    public int[][] insert(int[][] intervals, int[] newInterval) {
+       
+       int i=0;
+       int n = intervals.length;
+
+       List<int[]> result = new ArrayList<>();
+
+       while(i < n && intervals[i][1] < newInterval[0]){
+             result.add(intervals[i]);
+             i++;
+
+       }
+
+       while(i<n && (intervals[i][0] <= newInterval[1])){
+            
+          newInterval[0] = Math.min(newInterval[0], intervals[i][0]);
+          newInterval[1] = Math.max(newInterval[1], intervals[i][1]);
+          i++;
+       }
+       result.add(newInterval);
+
+       while(i<n){
+        result.add(intervals[i]);
+        i++;
+       }
+
+       return result.toArray(new int[result.size()][]);
+
+       
+    }
+}
+
+452. Minimum Number of Arrows to Burst Balloons
+1a. class Solution {
+    public int findMinArrowShots(int[][] points) {
+
+        int arrows = 1;
+
+        // List<int[]> pointer = new ArrayList<>();
+
+        Arrays.sort(points, (a,b) -> Integer.compare(a[0], b[0]));
+
+        // pointer.add(points[0]);
+        int pointer = points[0][1];
+        
+        for(int i=1;i<points.length;i++){
+
+            int current[] = points[i];
+            // int pointerArr[]= pointer.get(0);
+
+            if(current[0]> pointer){
+                arrows++;
+                pointer = current[1];
+            }else {
+                if(current[1] < pointer){
+                     pointer = current[1];
+                }
+            }
+        }
+
+
+        return arrows;
+
+        
+    }
+}
+
+1b. class Solution {
+    public int findMinArrowShots(int[][] points) {
+
+        // Sort based on ending coordinate
+        Arrays.sort(points, (a, b) ->
+            Integer.compare(a[1], b[1])
+        );
+
+        int arrows = 1;
+
+        // First arrow at the end of first balloon
+        int arrowPosition = points[0][1];
+
+        for (int i = 1; i < points.length; i++) {
+
+            // If current balloon starts after arrow position
+            if (points[i][0] > arrowPosition) {
+
+                arrows++;
+
+                // Shoot a new arrow at current balloon's end
+                arrowPosition = points[i][1];
+            }
+        }
+
+        return arrows;
+    }
+}
+
+
+
+20. Valid Parentheses
+1a. class Solution {
+    public boolean isValid(String s) {
+
+        Map<Character, Character> mp = new HashMap<>();
+        Stack<Character> stack = new Stack<>();
+
+        mp.put('(', ')');
+        mp.put('[', ']');
+        mp.put('{', '}');
+
+        for(int i=0;i<s.length();i++){
+            char c = s.charAt(i);
+
+            if(mp.containsKey(c)){
+                stack.push(c);
+            }else if(stack.isEmpty() || c!= mp.get(stack.pop())){
+                 return false;
+                } 
+
+        }
+
+        return stack.isEmpty();
+
+    }
+}
+
+678. Valid Parenthesis String
+class Solution {
+    public boolean checkValidString(String s) {
+
+        int lowestPossibleOpening =0;
+        int highestPossibleOpening =0;
+
+        for(int i=0;i<s.length();i++){
+            char c = s.charAt(i);
+
+            if(c=='('){
+                lowestPossibleOpening++;
+                highestPossibleOpening++;
+            }else if(c==')'){
+                lowestPossibleOpening--;
+                highestPossibleOpening--;
+            }else{
+                lowestPossibleOpening--;
+                highestPossibleOpening++;
+            }
+
+            if(highestPossibleOpening < 0)  return false;
+            lowestPossibleOpening = Math.max(lowestPossibleOpening, 0);
+        
+
+        }
+
+        // if(highestPossibleOpening < 0)  return false;
+
+        if(lowestPossibleOpening==0) return true;
+
+         return false;
+    }
+}
+
+1b.class Solution {
+    public boolean isValid(String s) {
+        Stack<Character> stack = new Stack<>();
+
+        for (int i = 0; i < s.length(); i++) {
+            char cur = s.charAt(i);
+            if (!stack.isEmpty()) {
+                char last = stack.peek();
+                if (isPair(last, cur)) {
+                    stack.pop();
+                    continue;
+                }
+            }
+            stack.push(cur);
+        }
+
+        return stack.isEmpty();        
+    }
+
+    private boolean isPair(char last, char cur) {
+        return (last == '(' && cur == ')') ||
+               (last == '{' && cur == '}') ||
+               (last == '[' && cur == ']');
+    }    
+}
+
+
+71. Simplify Path
+class Solution {
+    public String simplifyPath(String path) {
+
+        Stack<String> stack = new Stack<>();
+
+        String paths[] = path.split("/");
+        
+        for(String curPath: paths){
+        //    if(curPath.equals("") || curPath.equals(".")){
+        //     continue;
+        //    }
+
+           if(curPath.equals("..")){
+               if(!stack.isEmpty()){
+                 stack.pop();
+               }
+           }else if(!curPath.equals("") && !curPath.equals(".")){
+            stack.push(curPath);
+           }
+        }
+
+        StringBuilder sb = new StringBuilder();
+
+        for(String folder: stack){
+            sb.append("/");
+            sb.append(folder);
+        }
+         
+         if(sb.length()==0) return "/";
+        return sb.toString();
+        
+    }
+}
+
+
+155. Min Stack
+class MinStack {
+
+    Stack<Integer> stack;
+    Stack<Integer> minstack;
+
+
+    public MinStack() {
+        stack = new Stack<>();
+        minstack = new Stack<>();
+    }
+    
+    public void push(int value) {
+        
+        stack.push(value);
+
+        if(minstack.isEmpty() || value <= minstack.peek()){
+            minstack.push(value);
+        }
+    }
+    
+    public void pop() {
+        
+        int val = stack.pop();
+
+        if(val == minstack.peek()){
+            minstack.pop();
+        }
+    }
+    
+    public int top() {
+        return stack.peek();
+    }
+    
+    public int getMin() {
+        return minstack.peek();
+    }
+}
+
+/**
+ * Your MinStack object will be instantiated and called as such:
+ * MinStack obj = new MinStack();
+ * obj.push(value);
+ * obj.pop();
+ * int param_3 = obj.top();
+ * int param_4 = obj.getMin();
+ */
+
+150. Evaluate Reverse Polish Notation
+class Solution {
+    public int evalRPN(String[] tokens) {
+
+        Stack<Integer> stack = new Stack<>();
+       
+        for(int i=0;i<tokens.length;i++){
+
+            String token = tokens[i];
+
+            if(token.equals("+") ||
+            token.equals("-") ||
+            token.equals("/") ||
+            token.equals("*")
+            ){
+                int result =0;
+                int b = stack.pop();
+                int a = stack.pop();
+                switch(token){
+                    case "+":
+                    result = a+b;
+                    break;
+
+                    case "-":
+                    result = a-b;
+                    break;
+
+                    case "/":
+                    result= a/b;
+                    break;
+
+                    case "*":
+                    result = a*b;
+                    break;
+                }
+
+                stack.push(result);
+            }else {
+                stack.push(Integer.parseInt(token));
+            }
+
+
+        }
+
+        return stack.pop();
+        
+    }
+}
+
+
+
+224. Basic Calculator
+class Solution {
+    public int calculate(String s) {
+
+        Stack<Integer> stack = new Stack<>();
+
+        int result = 0;
+        int number = 0;
+        int sign = 1;
+
+        for (int i = 0; i < s.length(); i++) {
+
+            char c = s.charAt(i);
+
+            if(Character.isDigit(c)){
+                number = number * 10 + (c - '0');
+            }
+            else if(c=='+'){
+                
+                result+= number * sign;
+                number = 0;
+                sign =1;
+            }else if(c == '-'){
+                result += number * sign;
+                number =0;
+                sign = -1;
+            }else if(c=='('){
+
+                stack.push(result);
+                stack.push(sign);
+
+                result =0;
+                sign =1;
+            }
+            else if(c==')'){
+                result+= number * sign;
+
+                int previouSign = stack.pop();
+                int previousResult = stack.pop();
+
+                result = previousResult + (previouSign * result);
+                number =0;
+                sign=1;
+
+            }
+        }
+
+        return result+= number * sign;
+
+        
+    }
+}

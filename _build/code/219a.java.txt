@@ -1,0 +1,19 @@
+class Solution {
+    public boolean containsNearbyDuplicate(int[] nums, int k) {
+        Map<Integer, Integer> mp = new HashMap<>();
+
+        for(int i=0;i<nums.length;i++){
+            int n = nums[i];
+
+            if(mp.containsKey(n)){
+                int difference = i - mp.get(n);
+
+                if(difference <= k) return true;
+            }
+
+            mp.put(nums[i], i);
+        }
+
+        return false;
+    }
+}

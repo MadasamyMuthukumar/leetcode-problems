@@ -1,0 +1,70 @@
+class Solution {
+    public String minWindow(String s, String t) {
+        if (s.length() < t.length()) {
+            return "";
+        }
+
+        // 1. Store required character frequencies
+        Map<Character, Integer> need = new HashMap<>();
+
+        for (char c : t.toCharArray()) {
+            need.put(c, need.getOrDefault(c, 0) + 1);
+        }
+
+        // 2. Sliding window variables
+        Map<Character, Integer> window = new HashMap<>();
+
+        int left = 0;
+        int formed = 0;
+        int required = need.size();
+
+        int minLength = Integer.MAX_VALUE;
+        int startIndex = 0;
+
+        // 3. Expand the window
+        for (int right = 0; right < s.length(); right++) {
+            char c = s.charAt(right);
+
+            window.put(c, window.getOrDefault(c, 0) + 1);
+
+            // Check whether this character's required
+            // frequency has just been satisfied
+            if (need.containsKey(c) &&
+            window.get(c).intValue() == need.get(c).intValue()) {
+                formed++;
+            }
+
+            // 4. Shrink while window is valid
+            while (formed == required) {
+                // Update minimum window
+                int currentLength = right - left + 1;
+
+                if (currentLength < minLength) {
+                    minLength = currentLength;
+                    startIndex = left;
+                }
+
+                // Remove leftmost character
+                char leftChar = s.charAt(left);
+
+                window.put(leftChar, window.get(leftChar) - 1);
+
+                // If frequency falls below required,
+                // window becomes invalid
+                if (need.containsKey(leftChar) &&
+                window.get(leftChar) < need.get(leftChar)) {
+                    formed--;
+                }
+
+                left++;
+            }
+        }
+
+        // 5. Return answer
+        if (minLength == Integer.MAX_VALUE) {
+            return "";
+        }
+
+        return s.substring(startIndex, startIndex + minLength);
+    }
+}

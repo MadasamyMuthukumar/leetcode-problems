@@ -1,0 +1,22 @@
+class Solution {
+    public boolean isValid(String s) {
+        Map<Character, Character> mp = new HashMap<>();
+        Stack<Character> stack = new Stack<>();
+
+        mp.put('(', ')');
+        mp.put('[', ']');
+        mp.put('{', '}');
+
+        for(int i=0;i<s.length();i++){
+            char c = s.charAt(i);
+
+            if(mp.containsKey(c)){
+                stack.push(c);
+            }else if(stack.isEmpty() || c!= mp.get(stack.pop())){
+                return false;
+            }
+        }
+
+        return stack.isEmpty();
+    }
+}

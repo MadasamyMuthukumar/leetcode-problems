@@ -1,0 +1,60 @@
+class Solution {
+    public String reverseWords(String s) {
+        char[] arr = s.toCharArray();
+
+        // Step 1: Remove extra spaces
+        int n = cleanSpaces(arr);
+
+        // Step 2: Reverse the entire array
+        reverse(arr, 0, n - 1);
+
+        // Step 3: Reverse each individual word
+        int start = 0;
+        for (int end = 0; end <= n; end++) {
+            if (end == n || arr[end] == ' ') {
+                reverse(arr, start, end - 1);
+                start = end + 1;
+            }
+        }
+
+        return new String(arr, 0, n);
+    }
+
+    // Remove leading, trailing and extra spaces
+    private int cleanSpaces(char[] arr) {
+        int i = 0;
+        int j = 0;
+        int n = arr.length;
+
+        while (i < n) {
+            // Skip spaces
+            while (i < n && arr[i] == ' ') {
+                i++;
+            }
+            // Copy the word
+            while (i < n && arr[i] != ' ') {
+                arr[j++] = arr[i++];
+            }
+            // Add only one space between words
+            while (i < n && arr[i] == ' ') {
+                i++;
+            }
+            if (i < n) {
+                arr[j++] = ' ';
+            }
+        }
+
+        return j;
+    }
+
+    // Reverse characters between left and right
+    private void reverse(char[] arr, int left, int right) {
+        while (left < right) {
+            char temp = arr[left];
+            arr[left] = arr[right];
+            arr[right] = temp;
+            left++;
+            right--;
+        }
+    }
+}

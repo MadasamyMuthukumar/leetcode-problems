@@ -1,0 +1,26 @@
+class Solution {
+    public boolean isHappy(int n) {
+        Set<Integer> s=new HashSet<>();
+
+        while(n!=1){
+            if(s.contains(n)) return false;
+
+            s.add(n);
+
+            n = getNextNumber(n);
+        }
+
+        return true;
+    }
+
+    private int getNextNumber(int n){
+        int result=0;
+        while (n!=0){
+            int lastDigit = n%10;
+            result+= (lastDigit * lastDigit);
+            n=n/10;
+        }
+
+        return result;
+    };
+}

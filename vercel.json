@@ -1,0 +1,3 @@
+{
+  "rewrites": [{ "source": "/", "destination": "/leetcode-notebook.html" }]
+}

@@ -1,0 +1,31 @@
+class Solution {
+    public String simplifyPath(String path) {
+        Stack<String> stack = new Stack<>();
+
+        String paths[] = path.split("/");
+
+        for(String curPath: paths){
+            //    if(curPath.equals("") || curPath.equals(".")){
+            //     continue;
+            //    }
+
+            if(curPath.equals("..")){
+                if(!stack.isEmpty()){
+                    stack.pop();
+                }
+            }else if(!curPath.equals("") && !curPath.equals(".")){
+                stack.push(curPath);
+            }
+        }
+
+        StringBuilder sb = new StringBuilder();
+
+        for(String folder: stack){
+            sb.append("/");
+            sb.append(folder);
+        }
+
+        if(sb.length()==0) return "/";
+        return sb.toString();
+    }
+}

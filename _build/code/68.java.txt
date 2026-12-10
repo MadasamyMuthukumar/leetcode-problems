@@ -1,0 +1,72 @@
+class Solution {
+    public List<String> fullJustify(String[] words, int maxWidth) {
+        List<String> result = new ArrayList<>();
+
+        int i=0,j=0;
+
+        int n = words.length;
+
+        while(i<n){
+            int letters=0;
+            j=i;
+
+            while(j<n && (letters + words[j].length() + (j-i)) <= maxWidth){
+                letters+=words[j].length();
+                // System.out.println(letters);
+                j++;
+            }
+
+            // System.out.println("--");
+
+            String line="";
+
+            int totalSpaces = maxWidth - letters;
+            int totalGaps = j-i-1;
+
+            // System.out.println("total spaces "+ totalSpaces);
+            // System.out.println("total gaps "+ totalGaps);
+
+            if(j==n || totalGaps==0){
+                // System.out
+                for(int k=i;k<j;k++){
+                    line+=words[k];
+
+                    if(k< j-1){
+                        line+=" ";
+                    }
+                }
+
+                for(int space=line.length();space<maxWidth;space++){
+                    line+=" ";
+                }
+            }else{
+                int spacePerGap = totalSpaces / totalGaps;
+                int extraSpaces= totalSpaces % totalGaps;
+                // System.out.println("Spaces per gap "+ spacePerGap);
+                // System.out.println("extraSpaces "+ extraSpaces);
+
+                for(int k=i;k<j;k++){
+                    line+=words[k];
+
+                    if(k < j-1){
+                        int count = spacePerGap;
+
+                        if(k-i < extraSpaces){
+                            count++;
+                        }
+
+                        System.out.println("COunt "+count);
+                        for(int space=0;space<count;space++){
+                            line+=" ";
+                        }
+                    }
+                }
+            }
+
+            result.add(line);
+            i=j;
+        }
+
+        return result;
+    }
+}

@@ -1,0 +1,30 @@
+class Solution {
+    public boolean checkValidString(String s) {
+        int lowestPossibleOpening =0;
+        int highestPossibleOpening =0;
+
+        for(int i=0;i<s.length();i++){
+            char c = s.charAt(i);
+
+            if(c=='('){
+                lowestPossibleOpening++;
+                highestPossibleOpening++;
+            }else if(c==')'){
+                lowestPossibleOpening--;
+                highestPossibleOpening--;
+            }else{
+                lowestPossibleOpening--;
+                highestPossibleOpening++;
+            }
+
+            if(highestPossibleOpening < 0)  return false;
+            lowestPossibleOpening = Math.max(lowestPossibleOpening, 0);
+        }
+
+        // if(highestPossibleOpening < 0)  return false;
+
+        if(lowestPossibleOpening==0) return true;
+
+        return false;
+    }
+}

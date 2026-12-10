@@ -1,0 +1,31 @@
+class Solution {
+    public List<String> summaryRanges(int[] nums) {
+        List<String> result = new ArrayList<>();
+
+        int left=0;
+        int right=1;
+
+        if(nums.length ==0) return result;
+
+        while(right < nums.length){
+            if(nums[right] != nums[right-1]+1){
+                if(nums[left] != nums[right-1]){
+                    result.add(nums[left]+"->"+nums[right-1]);
+                }else{
+                    result.add(nums[left]+"");
+                }
+
+                left = right;
+            }
+            right++;
+        }
+
+        if(nums[left]!= nums[right-1]){
+            result.add(nums[left]+"->"+nums[right-1]);
+        }else{
+            result.add(nums[left]+"");
+        }
+
+        return result;
+    }
+}

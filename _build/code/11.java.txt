@@ -1,0 +1,19 @@
+class Solution {
+    public int maxArea(int[] height) {
+        int left=0,right=height.length-1;
+
+        int result =0;
+        while(left < right){
+            int a = right - left;
+            if(height[left] < height[right]){
+                result = Math.max(result, a * height[left]);
+                left++;
+            }else {
+                result = Math.max(result, a * height[right]);
+                right--;
+            }
+        }
+
+        return result;
+    }
+}
