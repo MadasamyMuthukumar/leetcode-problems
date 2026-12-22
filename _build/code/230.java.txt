@@ -1,0 +1,21 @@
+class Solution {
+    private int count=0;
+    private int ans=-1;
+    private void inorder(TreeNode node, int target){
+        if(node ==null) return;
+
+        inorder(node.left, target);
+        count++;
+        if(count==target){
+            ans=node.val;
+            return;
+        }
+
+        inorder(node.right, target);
+    }
+    public int kthSmallest(TreeNode root, int k) {
+        inorder(root, k);
+
+        return ans;
+    }
+}

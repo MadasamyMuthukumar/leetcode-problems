@@ -134,3 +134,79 @@ export function grid(rows, opts = {}) {
   });
   return `<div class="gw">${label ? `<div class="al">${esc(label)}</div>` : ''}<div class="grid" style="grid-template-columns:${tpl}">${h}</div></div>`;
 }
+
+// ---------- Binary trees ----------
+/** Build a tree from LeetCode level-order array ([1,2,null,3]) → {val,left,right} | null */
+export function mkTree(a) {
+  if (!a.length || a[0] === null) return null;
+  const root = { val: a[0], left: null, right: null };
+  const q = [root];
+  let i = 1;
+  while (q.length && i < a.length) {
+    const n = q.shift();
+    if (i < a.length && a[i] !== null) { n.left = { val: a[i], left: null, right: null }; q.push(n.left); }
+    i++;
+    if (i < a.length && a[i] !== null) { n.right = { val: a[i], left: null, right: null }; q.push(n.right); }
+    i++;
+  }
+  return root;
+}
+/** Serialize back to LeetCode level-order array (trailing nulls trimmed) */
+export function treeArr(root) {
+  const out = [], q = [root];
+  while (q.length) {
+    const n = q.shift();
+    if (!n) { out.push(null); continue; }
+    out.push(n.val); q.push(n.left, n.right);
+  }
+  while (out.length && out[out.length - 1] === null) out.pop();
+  return out;
+}
+
+/**
+ * Binary tree diagram (SVG). input: level-order array or a root node {val,left,right}.
+ * Nodes are keyed by value (examples use distinct values):
+ * opts.hl   : { val: 'good'|'bad'|'focus'|'warn'|'dim' }
+ * opts.ptr  : { val: 'label' }  small label under the node
+ * opts.hot  : [[parentVal, childVal], ...] highlighted edges
+ * opts.next : [[fromVal, toVal|null], ...] dashed "next" arrows (116/117); null draws "→ #" at the level end
+ * opts.label: caption shown above
+ */
+export function tree(input, opts = {}) {
+  const root = Array.isArray(input) ? mkTree(input) : input;
+  const { hl = {}, ptr = {}, hot = [], next = [], label = '' } = opts;
+  if (!root) return `<div class="gw">${label ? `<div class="al">${esc(label)}</div>` : ''}<span class="lend">(empty tree)</span></div>`;
+  const pos = new Map();
+  let x = 0, maxD = 0;
+  (function walk(n, d) { if (!n) return; walk(n.left, d + 1); pos.set(n, { x: x++, d }); maxD = Math.max(maxD, d); walk(n.right, d + 1); })(root, 0);
+  const GX = 40, GY = 56, R = 16, PAD = 22;
+  const W = Math.max(x * GX + PAD * 2 - (GX - 2 * R), 80) + (next.length ? 34 : 0);
+  const H = maxD * GY + R * 2 + PAD + 16;
+  const P = (n) => { const p = pos.get(n); return [PAD + R - 6 + p.x * GX, PAD + p.d * GY]; };
+  const byVal = new Map();
+  pos.forEach((_, n) => byVal.set(String(n.val), n));
+  const hotSet = new Set(hot.map(([a, b]) => `${a}>${b}`));
+  let edges = '', nodes = '', nx = '';
+  pos.forEach((_, n) => {
+    const [x1, y1] = P(n);
+    for (const ch of [n.left, n.right]) {
+      if (!ch) continue;
+      const [x2, y2] = P(ch);
+      edges += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="te${hotSet.has(`${n.val}>${ch.val}`) ? ' hot' : ''}"/>`;
+    }
+    const cls = hl[n.val] || '';
+    nodes += `<g class="tnode ${cls}"><circle cx="${x1}" cy="${y1}" r="${R}"/><text x="${x1}" y="${y1 + 4}">${esc(n.val)}</text>${ptr[n.val] !== undefined ? `<text x="${x1}" y="${y1 + R + 12}" class="tp">${esc(ptr[n.val])}</text>` : ''}</g>`;
+  });
+  for (const [a, b] of next) {
+    const na = byVal.get(String(a));
+    if (!na) continue;
+    const [x1, y1] = P(na);
+    if (b === null || b === undefined) { nx += `<line x1="${x1 + R}" y1="${y1}" x2="${x1 + R + 14}" y2="${y1}" class="tnx" marker-end="url(#tarr)"/><text x="${x1 + R + 22}" y="${y1 + 4}" class="tpe">#</text>`; continue; }
+    const nb = byVal.get(String(b));
+    if (!nb) continue;
+    const [x2] = P(nb);
+    nx += `<line x1="${x1 + R}" y1="${y1}" x2="${x2 - R - 3}" y2="${y1}" class="tnx" marker-end="url(#tarr)"/>`;
+  }
+  const defs = next.length ? `<defs><marker id="tarr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L8,4L0,8z" class="tah"/></marker></defs>` : '';
+  return `<div class="gw">${label ? `<div class="al">${esc(label)}</div>` : ''}<svg class="tree" viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="binary tree">${defs}${edges}${nx}${nodes}</svg></div>`;
+}

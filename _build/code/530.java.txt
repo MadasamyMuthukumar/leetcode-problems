@@ -1,0 +1,28 @@
+class Solution {
+    int minDiff = Integer.MAX_VALUE;
+    int prev = 0;
+    boolean hasPrev = false;
+
+    public int getMinimumDifference(TreeNode root) {
+        inorder(root);
+
+        return minDiff;
+    }
+
+    public void inorder(TreeNode root) {
+        if (root == null) {
+            return;
+        }
+
+        inorder(root.left);
+
+        if (hasPrev) {
+            minDiff = Math.min(minDiff, root.val - prev);
+        }
+
+        prev = root.val;
+        hasPrev = true;
+
+        inorder(root.right);
+    }
+}

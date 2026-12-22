@@ -1,0 +1,28 @@
+class Solution {
+    private List<String> result = new ArrayList<>();
+
+    public List<String> generateParenthesis(int n) {
+        backtrack(new StringBuilder(), n, 0, 0);
+
+        return result;
+    }
+
+    private void backtrack(StringBuilder current, int n, int open, int close){
+        if(current.length()==2*n){
+            result.add(current.toString());
+            return;
+        }
+
+        if(open < n) {
+            current = current.append("(");
+            backtrack(current, n, open+1, close);
+            current.deleteCharAt(current.length()-1);
+        }
+
+        if(close < open){
+            current = current.append(")");
+            backtrack(current, n, open, close+1);
+            current.deleteCharAt(current.length()-1);
+        }
+    }
+}

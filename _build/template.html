@@ -196,6 +196,21 @@ ol.talk>li::before{content:counter(tk);grid-row:span 2;width:24px;height:24px;bo
 .grid .cell.bl{margin-left:4px}
 .grid .cell.bt2{margin-top:4px}
 .gi{font-family:var(--f-mono);font-size:.66rem;color:var(--ink-3);text-align:center;padding:0 3px}
+.tree{display:block;max-width:100%;height:auto}
+.tree .te{stroke:var(--line-2);stroke-width:1.6}
+.tree .te.hot{stroke:var(--accent);stroke-width:2.6}
+.tree .tnode circle{fill:var(--surface);stroke:var(--line-2);stroke-width:1.6}
+.tree .tnode text{font-family:var(--f-mono);font-size:12px;font-weight:600;fill:var(--ink);text-anchor:middle}
+.tree .tnode text.tp{font-size:10px;font-weight:700;fill:var(--accent)}
+.tree .tnode.good circle{fill:var(--good-bg);stroke:var(--good)}.tree .tnode.good text{fill:var(--good)}
+.tree .tnode.bad circle{fill:var(--bad-bg);stroke:var(--bad)}.tree .tnode.bad text{fill:var(--bad)}
+.tree .tnode.warn circle{fill:var(--warn-bg);stroke:var(--warn-c)}.tree .tnode.warn text{fill:var(--warn-c)}
+.tree .tnode.focus circle{fill:var(--focus-bg);stroke:var(--focus-c)}.tree .tnode.focus text{fill:var(--focus-c)}
+.tree .tnode.dim circle{fill:var(--dim-bg);stroke:var(--line)}.tree .tnode.dim text{fill:var(--dim-ink)}
+.tree .tnode text.tp{fill:var(--accent)}
+.tree .tnx{stroke:var(--warn-c);stroke-width:1.6;stroke-dasharray:4 3}
+.tree .tah{fill:var(--warn-c)}
+.tree .tpe{font-family:var(--f-mono);font-size:12px;font-weight:700;fill:var(--warn-c)}
 .bars{display:block;max-width:100%;height:auto;margin:10px 0 4px}
 .bars .axis{stroke:var(--line-2);stroke-width:1.5}
 .bars .bar{fill:var(--ink-3)}

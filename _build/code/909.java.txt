@@ -1,0 +1,63 @@
+class Solution {
+    public int snakesAndLadders(int[][] board) {
+        int n = board.length;
+        int target = n * n;
+
+        Queue<Integer> queue = new LinkedList<>();
+
+        boolean[] visited = new boolean[target + 1];
+
+        queue.offer(1);
+        visited[1] = true;
+
+        int moves = 0;
+
+        while (!queue.isEmpty()) {
+            int size = queue.size();
+
+            // Process all positions at the current BFS level
+            for (int i = 0; i < size; i++) {
+                int curr = queue.poll();
+
+                if (curr == target) {
+                    return moves;
+                }
+
+                // Try all 6 possible dice rolls
+                for (int dice = 1; dice <= 6; dice++) {
+                    int next = curr + dice;
+
+                    if (next > target) {
+                        break;
+                    }
+
+                    // Convert square number to row and column
+                    int rowFromBottom = (next - 1) / n;
+                    int col = (next - 1) % n;
+
+                    if (rowFromBottom % 2 == 1) {
+                        col = n - 1 - col;
+                    }
+
+                    int row = n - 1 - rowFromBottom;
+
+                    // Check for snake or ladder
+                    if (board[row][col] != -1) {
+                        next = board[row][col];
+                    }
+
+                    // Visit the final destination
+                    if (!visited[next]) {
+                        visited[next] = true;
+                        queue.offer(next);
+                    }
+                }
+            }
+
+            // One complete BFS level = one dice roll
+            moves++;
+        }
+
+        return -1;
+    }
+}

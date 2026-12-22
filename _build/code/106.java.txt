@@ -1,0 +1,33 @@
+class Solution {
+    Map<Integer, Integer> mp;
+    int postIndex;
+    public TreeNode buildTree(int[] inorder, int[] postorder) {
+        mp= new HashMap<>();
+        postIndex = postorder.length -1;
+
+        for(int i=0;i<inorder.length;i++){
+            mp.put(inorder[i], i);
+        }
+
+        int left =0;
+        int right = inorder.length -1;
+
+        return build(postorder, left, right);
+    }
+
+    private TreeNode build(int[] postorder, int left,int right){
+        if(left > right) return null;
+
+        int rootValue = postorder[postIndex--];
+
+        TreeNode root = new TreeNode(rootValue);
+
+        int mid = mp.get(rootValue);
+
+        root.right = build(postorder, mid+1, right);
+
+        root.left = build(postorder, left, mid-1 );
+
+        return root;
+    }
+}
