@@ -1,0 +1,51 @@
+class Solution {
+    public int minMutation(String startGene, String endGene, String[] bank) {
+        Queue<String> queue = new LinkedList<>();
+
+        Set<String> set = new HashSet<>(Arrays.asList(bank));
+
+        if (!set.contains(endGene)) return -1;
+
+        queue.offer(startGene);
+
+        int steps = 0;
+
+        String genes = "ACGT";
+
+        while (!queue.isEmpty()) {
+            int size = queue.size();
+
+            for (int i = 0; i < size; i++) {
+                String current = queue.poll();
+
+                if (current.equals(endGene)) {
+                    return steps;
+                }
+
+                char[] arr = current.toCharArray();
+
+                for (int j = 0; j < arr.length; j++) {
+                    char original = arr[j];
+
+                    for (char c : genes.toCharArray()) {
+                        if (c == original) continue;
+
+                        arr[j] = c;
+
+                        String newGene = new String(arr);
+
+                        if (set.remove(newGene)) {
+                            queue.offer(newGene);
+                        }
+                    }
+
+                    arr[j] = original;
+                }
+            }
+
+            steps++;
+        }
+
+        return -1;
+    }
+}

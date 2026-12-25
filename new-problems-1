@@ -2578,4 +2578,1078 @@ class Solution {
         return root;
 
     }
+
+    /**
+ * Definition for singly-linked list.
+ * public class ListNode {
+ *     int val;
+ *     ListNode next;
+ *     ListNode() {}
+ *     ListNode(int val) { this.val = val; }
+ *     ListNode(int val, ListNode next) { this.val = val; this.next = next; }
+ * }
+ */
+class Solution {
+    public ListNode sortList(ListNode head) {
+
+        if(head==null || head.next==null){
+            return head;
+        }
+
+        ListNode slow = head;
+        ListNode fast = head;
+
+        while(fast.next!=null && fast.next.next!=null){
+            slow=slow.next;
+            fast=fast.next.next;
+        }
+
+        ListNode mid = slow.next;
+        slow.next=null;
+
+        ListNode leftList = sortList(head);
+        ListNode rightList = sortList(mid);
+
+        return merge(leftList, rightList);
+        
+    }
+
+
+    private ListNode merge(ListNode l1, ListNode l2){
+
+        ListNode dummy = new ListNode(-1);
+
+        ListNode tail = dummy;
+
+        while(l1!=null && l2!= null){
+
+            if(l1.val <= l2.val){
+                tail.next = l1;
+                l1= l1.next;
+            }else{
+                tail.next= l2;
+                l2=l2.next;
+            }
+              tail=tail.next;
+        }
+
+        if(l1!=null) tail.next = l1;
+
+        if(l2!=null) tail.next=l2;
+
+        return dummy.next;
+
+      
+    }
+}
+}
+
+23. Merge k Sorted Lists
+class Solution {
+    public ListNode mergeKLists(ListNode[] lists) {
+        
+        PriorityQueue<ListNode> pq = new PriorityQueue<>((a,b) -> a.val-b.val);
+
+        
+        for(int i=0;i<lists.length;i++){
+            if(lists[i]!=null){
+              pq.offer(lists[i]);
+            }
+        }
+
+        ListNode dummy= new ListNode(-1);
+        ListNode tail=dummy;
+
+        while(!pq.isEmpty()){
+
+            ListNode smallest = pq.poll();
+
+            tail.next= smallest;
+            tail=tail.next;
+
+            if(smallest.next!=null){
+                pq.offer(smallest.next);
+            }
+        }
+
+        return dummy.next;
+
+    }
+}
+
+
+153. Find Minimum in Rotated Sorted Array
+1a. class Solution {
+    public int findMin(int[] nums) {
+        int last = nums[nums.length-1];
+
+        for(int i=0;i<nums.length;i++){
+            if(nums[i]<= last) return nums[i];
+        }
+
+        return 0;
+
+    }
+}
+
+1b. class Solution {
+    public int findMin(int[] nums) {
+
+        int left=0;
+        int right=nums.length-1;
+
+        while(left < right){
+
+            int mid = left + (right - left)/2;
+
+            if(nums[mid]> nums[right]){
+                left = mid+1;
+            }else{
+                right = mid;
+            }
+        }
+
+        return nums[left];
+
+    }
+}
+
+215. Kth Largest Element in an Array
+
+class Solution {
+    public int findKthLargest(int[] nums, int k) {
+        
+        PriorityQueue<Integer> pq=new PriorityQueue<>();
+       
+        for(int i=0;i<nums.length;i++){
+            pq.offer(nums[i]);
+
+            if(i>=k){
+                pq.poll();
+            }
+        }
+
+        return pq.peek();
+    }
+}
+
+637. Average of Levels in Binary Tree
+class Solution {
+    public List<Double> averageOfLevels(TreeNode root) {
+        
+        List<Double> result = new ArrayList<>();
+
+        Queue<TreeNode> q= new LinkedList<>();
+
+         q.offer(root);
+
+         while(!q.isEmpty()){
+
+            int size= q.size();
+            double sum=0;
+
+            for(int i=0;i<size;i++){
+                TreeNode node = q.poll();
+                 sum+=node.val;
+
+                 if(node.left!=null) q.offer(node.left);
+                 if(node.right!=null) q.offer(node.right);
+            }
+
+            result.add(sum/size);
+         }
+
+         return result;
+    }
+}
+
+
+
+103. Binary Tree Zigzag Level Order Traversal
+class Solution {
+    public List<List<Integer>> zigzagLevelOrder(TreeNode root) {
+        List<List<Integer>> result = new ArrayList<>();
+
+        if(root==null) return result;
+
+        Queue<TreeNode> q= new LinkedList<>();
+
+         q.offer(root);
+         boolean leftToRight=true;
+
+         while(!q.isEmpty()){
+
+            int size= q.size();
+            LinkedList<Integer> l = new LinkedList<>();
+
+            for(int i=0;i<size;i++){
+                TreeNode node = q.poll();
+                 
+                if(leftToRight){
+                    l.addLast(node.val);
+                }else{
+                    l.addFirst(node.val);
+                }
+                 if(node.left!=null) q.offer(node.left);
+                 if(node.right!=null) q.offer(node.right);
+            }
+            
+            leftToRight=!leftToRight;
+            result.add(l);
+         }
+
+         return result;
+    }
+}
+
+98. Validate Binary Search Tree
+class Solution {
+    public boolean isValidBST(TreeNode root) {
+        return validate(root, Integer.MIN_VALUE, Integer.MAX_VALUE);
+    }
+
+    private boolean validate(TreeNode root, int min, int max){
+
+        if(root==null) return true;
+
+         if(root.val<= min || root.val>=max) return false;
+
+
+         boolean left = validate(root.left, min, root.val);
+
+         boolean right = validate(root.right, root.val, max);
+
+         return left && right;
+    }
+}
+
+133. Clone Graph
+class Solution {
+    private Map<Node, Node> oldToNew= new HashMap<>();
+    public Node cloneGraph(Node node) {
+        
+        if(node==null) return null;
+
+        if(oldToNew.containsKey(node)){
+            return oldToNew.get(node);
+        }
+
+        Node copy = new Node(node.val);
+        oldToNew.put(node, copy);
+
+        for(Node neighbor: node.neighbors){
+            
+            copy.neighbors.add(cloneGraph(neighbor));
+        }
+
+        return copy;
+    }
+}
+
+433. Minimum Genetic Mutation
+Hint: like shortest path
+1a. class Solution {
+    public int minMutation(String startGene, String endGene, String[] bank) {
+     
+     Queue<String> queue = new LinkedList<>();
+
+     Set<String> visited = new HashSet<>();
+
+     int distance=0;
+
+     queue.offer(startGene);
+     visited.add(startGene);
+
+     while(!queue.isEmpty()){
+
+        int size = queue.size();
+
+        for(int i=0;i<size;i++){
+
+            String current = queue.poll();
+
+            if(current.equals(endGene)) return distance;
+
+            for(int j=0;j<bank.length;j++){
+                  String nextMutation = bank[j];
+                if(!visited.contains(nextMutation) && isOneMutation(current,nextMutation)){
+                       visited.add(nextMutation);
+                       queue.offer(nextMutation);
+                }
+            }
+        }
+        distance++;
+     }
+
+     return -1;
+       
+    }
+
+    private boolean isOneMutation(String a, String b){
+        int changes=0;
+        for(int i=0;i<a.length();i++){
+            if(a.charAt(i)!=b.charAt(i)) changes++;
+        }
+
+        return changes==1;
+
+    }
+}
+
+1b.class Solution {
+    public int minMutation(String startGene, String endGene, String[] bank) {
+
+        Queue<String> queue = new LinkedList<>();
+
+        Set<String> set = new HashSet<>(Arrays.asList(bank));
+
+        if (!set.contains(endGene)) return -1;
+
+        queue.offer(startGene);
+
+        int steps = 0;
+
+        String genes = "ACGT";
+
+        while (!queue.isEmpty()) {
+
+            int size = queue.size();
+
+            for (int i = 0; i < size; i++) {
+
+                String current = queue.poll();
+
+                if (current.equals(endGene)) {
+                    return steps;
+                }
+
+                char[] arr = current.toCharArray();
+
+                for (int j = 0; j < arr.length; j++) {
+
+                    char original = arr[j];
+
+                    for (char c : genes.toCharArray()) {
+
+                        if (c == original) continue;
+
+                        arr[j] = c;
+
+                        String newGene = new String(arr);
+
+                        if (set.remove(newGene)) {
+                            queue.offer(newGene);
+                        }
+                    }
+
+                    arr[j] = original;
+                }
+            }
+
+            steps++;
+        }
+
+        return -1;
+    }
+}
+
+127. Word Ladder
+1a.class Solution {
+    public int ladderLength(String beginWord, String endWord, List<String> wordList) {
+
+        // Store all dictionary words in HashSet
+        Set<String> set = new HashSet<>(wordList);
+
+        // If endWord doesn't exist, transformation is impossible
+        if (!set.contains(endWord)) {
+            return 0;
+        }
+
+        Queue<String> queue = new LinkedList<>();
+
+        queue.offer(beginWord);
+
+        // Count words, including beginWord
+        int steps = 1;
+
+        while (!queue.isEmpty()) {
+
+            int size = queue.size();
+
+            // Process all words at the current BFS level
+            for (int j = 0; j < size; j++) {
+
+                String word = queue.poll();
+
+                if (word.equals(endWord)) {
+                    return steps;
+                }
+
+                char[] arr = word.toCharArray();
+
+                // Try changing every character
+                for (int i = 0; i < arr.length; i++) {
+
+                    char original = arr[i];
+
+                    // Try all 26 letters
+                    for (char c = 'a'; c <= 'z'; c++) {
+
+                        if (c == original) continue;
+
+                        arr[i] = c;
+
+                        String newWord = new String(arr);
+
+                        // If valid and not visited
+                        if (set.remove(newWord)) {
+                            queue.offer(newWord);
+                        }
+                    }
+
+                    // Restore original character
+                    arr[i] = original;
+                }
+            }
+
+            // Move to the next BFS level
+            steps++;
+        }
+
+        return 0;
+    }
+}
+
+1b. class Solution {
+    public int ladderLength(String beginWord, String endWord, List<String> wordList) {
+    Queue<String> queue = new LinkedList<>();
+
+     Set<String> visited = new HashSet<>();
+
+     int shortDistance=1;
+
+     queue.offer(beginWord);
+     visited.add(beginWord);
+
+     while(!queue.isEmpty()){
+
+        int size = queue.size();
+
+        for(int i=0;i<size;i++){
+
+            String current = queue.poll();
+
+            if(current.equals(endWord)) {
+                return shortDistance;
+            }
+
+            for(String word: wordList){
+                if(!visited.contains(word) && isOneMutation(current,word)){
+                       visited.add(word);
+                       queue.offer(word);
+                }
+            }
+        }
+        shortDistance++;
+     }
+
+     return 0;
+    }
+
+     private boolean isOneMutation(String a, String b){
+        int changes=0;
+        for(int i=0;i<a.length();i++){
+            if(a.charAt(i)!=b.charAt(i)) changes++;
+        }
+
+        return changes==1;
+
+    }
+}
+
+
+208. Implement Trie (Prefix Tree)
+class Trie {
+
+    class TrieNode{
+        
+        TrieNode children[] = new TrieNode[26];
+        boolean isEnd;
+    }
+
+    private TrieNode root;
+
+    public Trie() {
+        root = new TrieNode();    
+    }
+    
+    public void insert(String word) {
+
+        TrieNode current = root;
+
+        char ch[] = word.toCharArray();
+
+        for(char c: ch){
+
+            int index = c - 'a';
+
+            if(current.children[index]==null){
+                current.children[index] = new TrieNode();
+            }
+
+            current = current.children[index];
+        }
+
+        current.isEnd = true;
+        
+    }
+    
+    public boolean search(String word) {
+      TrieNode current = root;
+
+        char ch[] = word.toCharArray();
+
+        for(char c: ch){
+
+            int index = c - 'a';
+
+            if(current.children[index]==null){
+               return false;
+            }
+
+            current = current.children[index];
+        }
+
+         return current.isEnd;
+        
+    }
+    
+    public boolean startsWith(String prefix) {
+        TrieNode current = root;
+
+        char ch[] = prefix.toCharArray();
+
+        for(char c: ch){
+
+            int index = c - 'a';
+
+            if(current.children[index]==null){
+               return false;
+            }
+
+            current = current.children[index];
+        }
+
+         return true;
+    }
+}
+
+373. Find K Pairs with Smallest Sums
+class Solution {
+    public List<List<Integer>> kSmallestPairs(int[] nums1, int[] nums2, int k) {
+
+        List<List<Integer>> result = new ArrayList<>();
+
+        PriorityQueue<int[]> pq = new PriorityQueue<>(
+            (a,b) -> Integer.compare(
+                nums1[a[0]] + nums2[a[1]],
+                nums1[b[0]] + nums2[b[1]]
+            )
+        );
+
+        for(int i=0;i<Math.min(nums1.length, k);i++){
+            pq.offer(new int[]{i, 0});
+        }
+
+
+        while(!pq.isEmpty() && result.size()<k){
+
+            int current[] = pq.poll();
+            int i= current[0];
+            int j=current[1];
+
+            result.add(Arrays.asList(nums1[i], nums2[j]));
+
+            if(j+1 < nums2.length){
+                pq.offer(new int[]{i, j+1});
+            }
+        }
+
+        return result;
+
+
+        
+    }
+}
+
+198. House Robber
+class Solution {
+    public int rob(int[] nums) {
+
+        if(nums.length==1) return nums[0];
+
+        int dp[] = new int[nums.length];
+
+        dp[0]= nums[0];
+        dp[1]= Math.max(nums[0],nums[1]);
+
+        for(int i=2;i<nums.length;i++){
+            dp[i] = Math.max(dp[i-1], nums[i]+ dp[i-2]);
+        }
+
+        return dp[nums.length-1];
+
+
+    }
+}
+
+139. Word Break
+class Solution {
+    public boolean wordBreak(String s, List<String> wordDict) {
+
+        Set<String> set = new HashSet<>(wordDict);
+
+        boolean dp[] = new boolean[s.length()+1];
+
+        dp[0]= true;
+
+        for(int i=1;i<=s.length();i++){
+
+            for(int j=0;j<i;j++){
+
+                if(dp[j] && set.contains(s.substring(j,i))){
+                    dp[i] = true;
+                    break;
+                }
+            }
+        }
+
+        return dp[s.length()];
+        
+    }
+}
+
+322. Coin Change
+class Solution {
+    public int coinChange(int[] coins, int amount) {
+
+        int dp[] = new int[amount +1];
+
+        Arrays.fill(dp, amount+1);
+        dp[0] =0;
+
+        for(int i=1;i<=amount;i++){
+
+            for(int coin: coins){
+
+                if(i>=coin){
+                    dp[i]= Math.min(dp[i], dp[i-coin]+1 );
+                }
+            }
+        }
+
+        return dp[amount]> amount ? -1 : dp[amount];
+    }
+}
+149. Max Points on a Line
+1a. class Solution {
+    public int maxPoints(int[][] points) {
+      
+      int n = points.length;
+
+      if(n<=2) return n;
+
+      int ans =2;
+
+      for(int i=0;i<n;i++){
+        for(int j=i+1;j<n;j++){
+
+            int temp=2;
+
+            for(int k=j+1;k<n;k++){
+               //slope formula: (y2-y1)(x3-x1) = (y3-y1)(x2-x1)
+               int y2_y1 = points[j][1] - points[i][1];
+               int x3_x1 = points[k][0] - points[i][0];
+
+               int y3_y1 = points[k][1] - points[i][1];
+               int x2_x1 = points[j][0] - points[i][0];
+
+               int x = y2_y1 * x3_x1;
+               int y = y3_y1 * x2_x1;
+
+               if(x==y) temp++;
+            }
+
+            ans = Math.max(temp, ans);
+        }
+      }
+
+      return ans;
+    }
+}
+172. Factorial Trailing Zeroes
+class Solution {
+    public int trailingZeroes(int n) {
+        int count=0;
+
+        while(n!=0){
+            n=n/5;
+            count+=n;
+        }
+
+        return count;
+    }
+}
+
+46. Permutations
+class Solution {
+
+    private List<List<Integer>> result = new ArrayList<>();
+
+    public List<List<Integer>> permute(int[] nums) {
+
+        List<Integer> current = new ArrayList<>();
+        boolean[] visited = new boolean[nums.length];
+
+        backtrack(nums, current, visited);  
+
+        return result;
+    }
+
+    private void backtrack(int nums[], List<Integer> current, boolean[] visited){
+
+        if(current.size()==nums.length) {
+            result.add(new ArrayList<>(current));
+            return;
+        }
+
+        for(int i=0;i<nums.length;i++){
+
+            if(visited[i]) continue;
+
+            current.add(nums[i]);
+            visited[i]= true;
+
+            backtrack(nums, current, visited);
+
+            current.remove(current.size()-1);
+            visited[i]=false;
+        }
+    }
+}
+211. Design Add and Search Words Data Structure
+class WordDictionary {
+    
+   class TrieNode{
+       TrieNode children[]= new TrieNode[26];
+        boolean isEnd=false;
+     }
+    private TrieNode root;
+    public WordDictionary() {
+       root = new TrieNode(); 
+    }
+    
+    public void addWord(String word) {
+
+        TrieNode current = root;
+
+        for(int i=0;i<word.length();i++){
+            char c= word.charAt(i);
+
+            int index = c - 'a';
+
+            if(current.children[index]==null){
+                 current.children[index]= new TrieNode();
+            }
+
+            current = current.children[index];
+        }
+
+        current.isEnd = true;
+        
+    }
+    
+    public boolean search(String word) {
+        TrieNode current = root;
+        return dfs(word, 0, current );
+        
+    }
+
+    private boolean dfs(String word, int index, TrieNode current){
+
+        if(index == word.length()){
+            return current.isEnd;
+        }
+
+        char ch=word.charAt(index);
+
+        if(ch!='.'){
+
+            int position = ch - 'a';
+
+            if(current.children[position]==null){
+                return false;
+            }
+
+            return dfs(word, index+1, current.children[position]);
+        }else{
+
+            for(TrieNode child: current.children){
+                if(child!=null){
+                if(dfs(word, index+1, child)){
+                    return true;
+                }
+                }
+            }
+
+            return false;
+        }
+
+        // return false;
+    }
+}
+
+5. Longest Palindromic Substring
+class Solution {
+
+    public String longestPalindrome(String s) {
+
+        int start = 0;
+        int end = 0;
+
+        for (int i = 0; i < s.length(); i++) {
+
+            // Odd length palindrome
+            int len1 = expand(s, i, i);
+
+            // Even length palindrome
+            int len2 = expand(s, i, i + 1);
+
+            int len = Math.max(len1, len2);
+
+            if (len > end - start + 1) {
+
+                start = i - (len - 1) / 2;
+                end = i + len / 2;
+            }
+        }
+
+        return s.substring(start, end + 1);
+    }
+
+    private int expand(String s, int left, int right) {
+
+        while (left >= 0 &&
+               right < s.length() &&
+               s.charAt(left) == s.charAt(right)) {
+
+            left--;
+            right++;
+        }
+
+        return right - left - 1;
+    }
+}
+
+120. Triangle
+class Solution {
+    public int minimumTotal(List<List<Integer>> triangle) {
+        //bottom-top appraoch
+          int row = triangle.size();
+
+          int dp[] = new int[row];
+
+          //adding last row - min cost to reach last row
+          for(int i=0;i<row;i++){
+             dp[i] = triangle.get(row-1).get(i);
+          }
+
+          //last row already added, so start from the above of last row.
+          for(int i= row-2;i>=0;i--){
+            for(int c=0;c<=i;c++){ // row 2 has 3 elements (0,1,2)
+                 //memo[c] = (the position directly below)
+                 //memo[c+1] = (the position diagonally below-right)
+                 dp[c] = Math.min(dp[c], dp[c+1]) + triangle.get(i).get(c);
+            }
+          }
+
+          return dp[0];
+    }
+}
+
+64. Minimum Path Sum
+class Solution {
+    public int minPathSum(int[][] grid) {
+        
+        int row = grid.length;
+        int col= grid[0].length;
+
+        int dp[][]= new int[row][col];
+
+        dp[0][0] =grid[0][0];
+
+        for(int i=1;i<col;i++){
+            dp[0][i] = dp[0][i-1] + grid[0][i];
+        }
+
+        for(int i=1;i<row;i++){
+            dp[i][0] = dp[i-1][0] + grid[i][0];
+        }
+
+        for(int i=1;i<row;i++){
+            for(int j=1;j<col;j++){
+
+                dp[i][j] = grid[i][j] + Math.min(dp[i-1][j], dp[i][j-1]);
+
+            }
+        }
+
+        return dp[row-1][col-1];
+    }
+}
+
+74. Search a 2D Matrix
+class Solution {
+    public boolean searchMatrix(int[][] matrix, int target) {
+
+        int rows = matrix.length;
+        int cols = matrix[0].length;
+
+        int left = 0;
+        int right = rows * cols - 1;
+
+        while (left <= right) {
+
+            int mid = left + (right - left) / 2;
+
+            int row = mid / cols;
+            int col = mid % cols;
+
+            int value = matrix[row][col];
+
+            if (value == target) {
+                return true;
+            }
+            else if (value < target) {
+                left = mid + 1;
+            }
+            else {
+                right = mid - 1;
+            }
+        }
+
+        return false;
+    }
+}
+
+//*********************************************************************** */
+//------------------------------------------------------------------------------
+//****************************************************************************** */
+
+
+//out of leetcode
+Merge Sort
+
+class Solution {
+
+    public int[] sortArray(int[] nums) {
+
+        mergeSort(nums, 0, nums.length - 1);
+
+        return nums;
+    }
+
+    private void mergeSort(int[] arr, int left, int right) {
+
+        // Base condition
+        if (left >= right) {
+            return;
+        }
+
+        // Find middle
+        int mid = left + (right - left) / 2;
+
+        // Divide left half
+        mergeSort(arr, left, mid);
+
+        // Divide right half
+        mergeSort(arr, mid + 1, right);
+
+        // Merge both sorted halves
+        merge(arr, left, mid, right);
+    }
+
+    private void merge(int[] arr, int left, int mid, int right) {
+
+        int[] temp = new int[right - left + 1];
+
+        int i = left;
+        int j = mid + 1;
+        int k = 0;
+
+        while (i <= mid && j <= right) {
+
+            if (arr[i] <= arr[j]) {
+                temp[k++] = arr[i++];
+            } else {
+                temp[k++] = arr[j++];
+            }
+        }
+
+        while (i <= mid) {
+            temp[k++] = arr[i++];
+        }
+
+        while (j <= right) {
+            temp[k++] = arr[j++];
+        }
+
+        for (int x = 0; x < temp.length; x++) {
+            arr[left + x] = temp[x];
+        }
+    }
+}
+
+
+FIND SHORTEST PATH
+public int shortestPath(int n, List<List<Integer>> adj,
+                        int start, int end) {
+
+    Queue<Integer> queue = new LinkedList<>();
+    boolean[] visited = new boolean[n];
+
+    queue.offer(start);
+    visited[start] = true;
+
+    int distance = 0;
+
+    while (!queue.isEmpty()) {
+
+        int size = queue.size();
+
+        for (int i = 0; i < size; i++) {
+
+            int current = queue.poll();
+
+            // Destination reached
+            if (current == end) {
+                return distance;
+            }
+
+            // Explore neighbours
+            for (int neighbor : adj.get(current)) {
+
+                if (!visited[neighbor]) {
+
+                    visited[neighbor] = true;
+                    queue.offer(neighbor);
+
+                }
+            }
+        }
+
+        distance++;
+    }
+
+    return -1;
 }
